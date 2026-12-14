@@ -1,0 +1,263 @@
+# 1. Satellite Service Database
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: satellite-db-pvc
+  namespace: satellite-scheduler
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: satellite-db
+  namespace: satellite-scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: satellite-db
+  template:
+    metadata:
+      labels:
+        app: satellite-db
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          args: ["--innodb-buffer-pool-size=64M"]
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: platform-secrets
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: "satellite_db"
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h localhost -p\"$MYSQL_ROOT_PASSWORD\""]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: satellite-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: satellite-db
+  namespace: satellite-scheduler
+spec:
+  selector:
+    app: satellite-db
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+# 2. Ground Station Service Database
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ground-station-db-pvc
+  namespace: satellite-scheduler
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ground-station-db
+  namespace: satellite-scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ground-station-db
+  template:
+    metadata:
+      labels:
+        app: ground-station-db
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          args: ["--innodb-buffer-pool-size=64M"]
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: platform-secrets
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: "ground_station_db"
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h localhost -p\"$MYSQL_ROOT_PASSWORD\""]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ground-station-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ground-station-db
+  namespace: satellite-scheduler
+spec:
+  selector:
+    app: ground-station-db
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+# 3. Scheduling Service Database
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: scheduling-db-pvc
+  namespace: satellite-scheduler
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scheduling-db
+  namespace: satellite-scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scheduling-db
+  template:
+    metadata:
+      labels:
+        app: scheduling-db
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          args: ["--innodb-buffer-pool-size=64M"]
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: platform-secrets
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: "scheduling_db"
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h localhost -p\"$MYSQL_ROOT_PASSWORD\""]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: scheduling-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scheduling-db
+  namespace: satellite-scheduler
+spec:
+  selector:
+    app: scheduling-db
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+# 4. Notification Service Database
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notification-db-pvc
+  namespace: satellite-scheduler
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-db
+  namespace: satellite-scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-db
+  template:
+    metadata:
+      labels:
+        app: notification-db
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          args: ["--innodb-buffer-pool-size=64M"]
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: platform-secrets
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: "notification_db"
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h localhost -p\"$MYSQL_ROOT_PASSWORD\""]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: notification-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-db
+  namespace: satellite-scheduler
+spec:
+  selector:
+    app: notification-db
+  ports:
+    - port: 3306
+      targetPort: 3306

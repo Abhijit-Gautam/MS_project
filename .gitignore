@@ -1,0 +1,5 @@
+.env
+logs/
+
+*/target/
+frontend/node_modules/

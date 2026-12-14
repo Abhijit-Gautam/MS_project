@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: satellite-scheduler
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: satellite-scheduler
+data:
+  SATELLITE_SERVICE_URL: "http://satellite-service:8081"
+  GROUND_STATION_SERVICE_URL: "http://ground-station-service:8082"
+  SCHEDULING_SERVICE_URL: "http://scheduling-service:8083"
+  NOTIFICATION_SERVICE_URL: "http://notification-service:8084"
+  SPRING_RABBITMQ_HOST: "rabbitmq"
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_USERNAME: "guest"
+  JWT_EXPIRATION_SECONDS: "3600"
+  AUTH_OPERATOR_USERNAME: "operator"
+  AUTH_ADMIN_USERNAME: "admin"
